@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $k=61$ and define $(x_n)_{n\\ge1}$ in $\\mathbb F_3$ by $x_1=\\cdots=x_{k-1}=0$, $x_k=1$, and $x_n=x_{n-1}+x_{n-k}^2$ for $n\\ge k+1$. A run with $g\\ge1$ gaps starts at some $r\\ge k+1$ and satisfies $x_{r+i}=0\\iff i\\equiv0\\pmod 4$ for all $0\\le i\\le 4g$ (the run need not be maximal). Then: (i) the greatest $g$ for which a $g$-gap run exists is $10$; in particular no 15-gap run exists, so the bound $\\lfloor(61-1)/4\\rfloor=15$ is not attained. (ii) The least $p>0$ such that $x_{n+p}=x_n$ for all sufficiently large $n$ is $8946$. (iii) The least $\\mu\\ge0$ with $x_{n+8946}=x_n$ for all $n>\\mu$ is $739$. (iv) For every $r$, a ten-gap run starts at $r$ if and only if $r=2780+8946m$ for some integer $m\\ge0$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n/-- Finch's recurrence (eq:recurrence) over 𝔽₃ with lag `k`, positive indices:\n`x_1 = ⋯ = x_{k-1} = 0`, `x_k = 1`, `x_n = x_{n-1} + x_{n-k}^2` for `n ≥ k+1`.\n(The value at index 0 is irrelevant and never used by the recurrence for `k ≥ 1`.) -/\ndef finchSeq (k n : ℕ) : ZMod 3 :=\n  if n < k then 0\n  else if n = k then 1\n  else if hk : 0 < k then finchSeq k (n - 1) + (finchSeq k (n - k)) ^ 2\n  else 0\ntermination_by n\ndecreasing_by all_goals omega\n\n/-- Finch's Definition 15 (eq:run): a run with `g ≥ 1` gaps starting at `r ≥ k+1`:\n`x_{r+i} = 0 ↔ i ≡ 0 (mod 4)` for `0 ≤ i ≤ 4g`. -/\ndef IsRun (k r g : ℕ) : Prop :=\n  k + 1 ≤ r ∧ 1 ≤ g ∧ ∀ i, i ≤ 4 * g → (finchSeq k (r + i) = 0 ↔ i % 4 = 0)\n\ndef wishpool_target_prop : Prop :=\n  -- maximum number of gaps at k = 61 is exactly ten\n  IsGreatest {g : ℕ | ∃ r, IsRun 61 r g} 10 ∧\n  -- in particular the bound ⌊(61-1)/4⌋ = 15 is not attained\n  (¬ ∃ r, IsRun 61 r 15) ∧\n  -- least eventual period is 8946\n  IsLeast {p : ℕ | 0 < p ∧ ∃ μ : ℕ, ∀ n, μ < n → finchSeq 61 (n + p) = finchSeq 61 n} 8946 ∧\n  -- least μ ≥ 0 with x_{n+8946} = x_n for all n > μ is 739\n  IsLeast {μ : ℕ | ∀ n, μ < n → finchSeq 61 (n + 8946) = finchSeq 61 n} 739 ∧\n  -- ten-gap runs start exactly at 2780 + 8946 m, m ≥ 0\n  (∀ r : ℕ, IsRun 61 r 10 ↔ ∃ m : ℕ, r = 2780 + 8946 * m)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-859f906158b6724b9a1acdb28547867539735069",
+  "reading": {
+    "en": {
+      "contribution": "The 61-digit ternary state map is iterated from the initial state, giving 9685 pairwise distinct states that close up into a cycle, with the last state mapping back to the state at step 739. Counting the states that carry a ten-gap or eleven-gap run pattern shows ten gaps occur (once in the orbit, at the state of step 2759) and eleven never do. This gives the maximum, the period 8946, the preperiod 739, and the full arithmetic progression of ten-gap starts, namely 2780 plus the nonnegative integer multiples of 8946. Finch's upper-bound theorem is not needed for these conclusions.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang, using a finite orbit certificate together with a written argument. It answers the attainment question of Finch's Remark 20 in 'Three Quadratic Recurrences Modulo 3' (arXiv:2610.34300v1) and uses Finch's Definition 15 of runs. The period value 8946 was earlier computed by B. Harder, as recorded in Finch (2002).",
+      "motivation": "For lags congruent to 0 or 1 modulo 4 there is an upper bound on the number of gaps in a zero-run of this recurrence, namely the integer part of one quarter of one less than the lag. Finch's Remark 20 raises the question of whether this bound is always attained. Lag 61 gives a concrete test case.",
+      "statement": "Let $k=61$ and define $(x_n)_{n\\ge1}$ in $\\mathbb F_3$ by $x_1=\\cdots=x_{k-1}=0$, $x_k=1$, and $x_n=x_{n-1}+x_{n-k}^2$ for $n\\ge k+1$. A run with $g\\ge1$ gaps starts at some $r\\ge k+1$ and satisfies $x_{r+i}=0\\iff i\\equiv0\\pmod 4$ for all $0\\le i\\le 4g$ (the run need not be maximal). Then: (i) the greatest $g$ for which a $g$-gap run exists is $10$; in particular no 15-gap run exists, so the bound $\\lfloor(61-1)/4\\rfloor=15$ is not attained. (ii) The least $p>0$ such that $x_{n+p}=x_n$ for all sufficiently large $n$ is $8946$. (iii) The least $\\mu\\ge0$ with $x_{n+8946}=x_n$ for all $n>\\mu$ is $739$. (iv) For every $r$, a ten-gap run starts at $r$ if and only if $r=2780+8946m$ for some integer $m\\ge0$.",
+      "title": "At lag 61, zero-runs have at most ten gaps, not fifteen"
+    },
+    "zh": {
+      "contribution": "从初始状态出发迭代 61 位三进制状态映射,得到 9685 个两两不同的状态,并闭合成环,最后一个状态映回第 739 步的状态。统计带有十间隔或十一间隔游程模式的状态,可知十个间隔确实出现(轨道中仅在第 2759 步的状态处出现一次),而十一个间隔从不出现。由此得到最大值、周期 8946、前周期 739,以及十间隔起点的完整等差数列,即 2780 加上 8946 的非负整数倍。这些结论不需要 Finch 的上界定理。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,方法为有限轨道证书加书面论证。它回答了 Finch 在《Three Quadratic Recurrences Modulo 3》(arXiv:2610.34300v1)注记 20 中的可取到性问题,并使用了 Finch 对游程的定义 15。周期值 8946 此前已由 B. Harder 算出,见 Finch (2002) 的记载。",
+      "motivation": "当滞后模 4 余 0 或余 1 时,该递推的零游程间隔数有上界,即滞后减一后除以四的整数部分。Finch 的注记 20 提出这一上界是否总能取到。滞后 61 提供了一个具体的检验例子。",
+      "statement": "设 $k=61$,在 $\\mathbb F_3$ 中定义 $(x_n)_{n\\ge1}$:$x_1=\\cdots=x_{k-1}=0$,$x_k=1$,且 $n\\ge k+1$ 时 $x_n=x_{n-1}+x_{n-k}^2$。含 $g\\ge1$ 个间隔的游程指某个起点 $r\\ge k+1$,使得对所有 $0\\le i\\le 4g$ 都有 $x_{r+i}=0\\iff i\\equiv0\\pmod 4$(游程不必是极大的)。则:(i) 存在 $g$ 间隔游程的最大 $g$ 为 $10$;特别地不存在 15 间隔游程,故上界 $\\lfloor(61-1)/4\\rfloor=15$ 不能取到。(ii) 使得对充分大的 $n$ 都有 $x_{n+p}=x_n$ 的最小 $p>0$ 为 $8946$。(iii) 使得对所有 $n>\\mu$ 都有 $x_{n+8946}=x_n$ 的最小 $\\mu\\ge0$ 为 $739$。(iv) 对任意 $r$,起点为 $r$ 的十间隔游程存在,当且仅当存在整数 $m\\ge0$ 使 $r=2780+8946m$。",
+      "title": "滞后 61 时零游程至多有十个间隔,而非十五个"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-062245-62A6-AtLag61ZeroRunsHaveAtMostTenGapsNotFifteen",
+  "review_scope": {
+    "boundary_cases": "Runs require $g\\ge1$ and start $r\\ge k+1=62$. Preperiod quantifies over $n>\\mu$ (strict), with $\\mu=0$ allowed. $m=0$ included (start 2780).",
+    "correspondence": {
+      "conclusion": "Maximum number of gaps in a run is exactly 10; the bound $\\lfloor(61-1)/4\\rfloor=15$ is not attained; least eventual period 8946; least preperiod 739; ten-gap runs start exactly at $2780+8946m$, $m\\ge0$.",
+      "correspondence": "`finchSeq` follows eq:recurrence exactly: it gives 0 for n<k (so x_1..x_{k-1}=0), 1 at n=k, and `finchSeq k (n-1) + (finchSeq k (n-k))^2` for n>k. The value at index 0 is never read when k=61. `IsRun` matches eq:run and Definition 15 as the note gives them: it requires start r ≥ k+1, g ≥ 1, and `∀ i ≤ 4g, x_{r+i}=0 ↔ i % 4 = 0`, and it does not require the run to be maximal. Each part of Theorem 1 is encoded without weakening. The maximum is `IsGreatest {g | ∃ r, IsRun 61 r g} 10`, which also states that ten gaps occur. Non-attainment of 15 is stated separately. The least eventual period is `IsLeast {p | 0<p ∧ ∃ μ, ∀ n>μ, x(n+p)=x n} 8946`, and the least preperiod uses the strict `μ < n` from 'for all n>μ'. The ten-gap starts are an iff with `∃ m : ℕ, r = 2780 + 8946*m`, so m=0 is included. There are no hypotheses, so the statement cannot be vacuously true.",
+      "definitions": "For $k\\ge2$, $(x_n)_{n\\ge1}$ in $\\mathbb F_3$ is defined by $x_1=\\cdots=x_{k-1}=0$, $x_k=1$, $x_n=x_{n-1}+x_{n-k}^2$ ($n\\ge k+1$). Here $k=61$. A run with $g\\ge1$ gaps (Finch's Definition 15) starts at $r\\ge k+1$ and satisfies $x_{r+i}=0\\iff i\\equiv0\\pmod4$ for $0\\le i\\le 4g$; it need not be maximal. Least eventual period: least $p>0$ such that $x_{n+p}=x_n$ for all $n>\\mu$ for some $\\mu$. Preperiod: least $\\mu\\ge0$ with $x_{n+8946}=x_n$ for all $n>\\mu$.",
+      "hypotheses": "None beyond the definition of the sequence with $k=61$.",
+      "reviewer": "site-review-9JsZ0nk7dAoM7dYTvyNkdxkzlkHx2cKeiQeY83hPsao",
+      "scope": "Original curated target direct-7b4f4c0699ee3d048719f14a / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Let $k=61$ and define $(x_n)_{n\\ge1}$ in $\\mathbb F_3$ by $x_1=\\cdots=x_{k-1}=0$, $x_k=1$, and $x_n=x_{n-1}+x_{n-k}^2$ for $n\\ge k+1$. A run with $g\\ge1$ gaps starts at some $r\\ge k+1$ and satisfies $x_{r+i}=0\\iff i\\equiv0\\pmod 4$ for all $0\\le i\\le 4g$ (the run need not be maximal). Then: (i) the greatest $g$ for which a $g$-gap run exists is $10$; in particular no 15-gap run exists, so the bound $\\lfloor(61-1)/4\\rfloor=15$ is not attained. (ii) The least $p>0$ such that $x_{n+p}=x_n$ for all sufficiently large $n$ is $8946$. (iii) The least $\\mu\\ge0$ with $x_{n+8946}=x_n$ for all $n>\\mu$ is $739$. (iv) For every $r$, a ten-gap run starts at $r$ if and only if $r=2780+8946m$ for some integer $m\\ge0$."
+    },
+    "dependencies": "Finite certificate: the 61-digit ternary state map $T$ with $S_{j+1}=T(S_j)$, states $S_0,\\ldots,S_{9684}$ pairwise distinct and $T(S_{9684})=S_{739}$; mask counts $P_{10}$: 1 (at $S_{2759}$), $P_{11}$: 0. Finch's Theorem 16 (upper bound) is cited but not needed for the stated conclusions.",
+    "domains": "$k=61$ fixed; indices $n,r,\\mu,p,m,g$ are natural numbers; values in $\\mathbb F_3$ (ZMod 3).",
+    "nonvacuity": "The source exhibits $(x_{2780},\\ldots,x_{2820})=(0,1,2,2)^{10}0$, an admissible ten-gap run, so the set of attained gap counts is nonempty; the statement is a concrete assertion about a fixed sequence, not conditional.",
+    "preparer": "site-publication-859f906158b6724b9a1acdb28547867539735069",
+    "reviewer": "site-review-9JsZ0nk7dAoM7dYTvyNkdxkzlkHx2cKeiQeY83hPsao",
+    "source_sha256": "0de78ad71fcd59a5972344ba944f116f8f99562bb16f207668df05eac7ce399b",
+    "target_digest": "c258d876ffed568fa470594ced0187f2c5d85c388ffee2c043fa85ddd59b58f3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 55–60, 33–34, 40–41",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang, using a finite orbit certificate together with a written argument. It answers the attainment question of Finch's Remark 20 in 'Three Quadratic Recurrences Modulo 3' (arXiv:2610.34300v1) and uses Finch's Definition 15 of runs. The period value 8946 was earlier computed by B. Harder, as recorded in Finch (2002).",
+    "revision": "859f906158b6724b9a1acdb28547867539735069",
+    "sha256": "0de78ad71fcd59a5972344ba944f116f8f99562bb16f207668df05eac7ce399b"
+  },
+  "source_digest": "0de78ad71fcd59a5972344ba944f116f8f99562bb16f207668df05eac7ce399b",
+  "sources": {
+    "README.md": {
+      "sha256": "0de78ad71fcd59a5972344ba944f116f8f99562bb16f207668df05eac7ce399b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Finch's recurrence (eq:recurrence) over 𝔽₃ with lag `k`, positive indices:\n`x_1 = ⋯ = x_{k-1} = 0`, `x_k = 1`, `x_n = x_{n-1} + x_{n-k}^2` for `n ≥ k+1`.\n(The value at index 0 is irrelevant and never used by the recurrence for `k ≥ 1`.) -/\ndef finchSeq (k n : ℕ) : ZMod 3 :=\n  if n < k then 0\n  else if n = k then 1\n  else if hk : 0 < k then finchSeq k (n - 1) + (finchSeq k (n - k)) ^ 2\n  else 0\ntermination_by n\ndecreasing_by all_goals omega\n\n/-- Finch's Definition 15 (eq:run): a run with `g ≥ 1` gaps starting at `r ≥ k+1`:\n`x_{r+i} = 0 ↔ i ≡ 0 (mod 4)` for `0 ≤ i ≤ 4g`. -/\ndef IsRun (k r g : ℕ) : Prop :=\n  k + 1 ≤ r ∧ 1 ≤ g ∧ ∀ i, i ≤ 4 * g → (finchSeq k (r + i) = 0 ↔ i % 4 = 0)\n\ndef wishpool_target_prop : Prop :=\n  -- maximum number of gaps at k = 61 is exactly ten\n  IsGreatest {g : ℕ | ∃ r, IsRun 61 r g} 10 ∧\n  -- in particular the bound ⌊(61-1)/4⌋ = 15 is not attained\n  (¬ ∃ r, IsRun 61 r 15) ∧\n  -- least eventual period is 8946\n  IsLeast {p : ℕ | 0 < p ∧ ∃ μ : ℕ, ∀ n, μ < n → finchSeq 61 (n + p) = finchSeq 61 n} 8946 ∧\n  -- least μ ≥ 0 with x_{n+8946} = x_n for all n > μ is 739\n  IsLeast {μ : ℕ | ∀ n, μ < n → finchSeq 61 (n + 8946) = finchSeq 61 n} 739 ∧\n  -- ten-gap runs start exactly at 2780 + 8946 m, m ≥ 0\n  (∀ r : ℕ, IsRun 61 r 10 ↔ ∃ m : ℕ, r = 2780 + 8946 * m)\n",
+    "state": "preparing",
+    "target_digest": "c258d876ffed568fa470594ced0187f2c5d85c388ffee2c043fa85ddd59b58f3"
+  },
+  "target_id": "proposition"
+}
