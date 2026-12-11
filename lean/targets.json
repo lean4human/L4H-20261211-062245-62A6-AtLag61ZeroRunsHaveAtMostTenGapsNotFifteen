@@ -24,6 +24,30 @@
           "value": "当滞后模 4 余 0 或余 1 时,该递推的零游程间隔数有上界,即滞后减一后除以四的整数部分。Finch 的注记 20 提出这一上界是否总能取到。滞后 61 提供了一个具体的检验例子。\n\n从初始状态出发迭代 61 位三进制状态映射,得到 9685 个两两不同的状态,并闭合成环,最后一个状态映回第 739 步的状态。统计带有十间隔或十一间隔游程模式的状态,可知十个间隔确实出现(轨道中仅在第 2759 步的状态处出现一次),而十一个间隔从不出现。由此得到最大值、周期 8946、前周期 739,以及十间隔起点的完整等差数列,即 2780 加上 8946 的非负整数倍。这些结论不需要 Finch 的上界定理。"
         }
       },
+      "review": {
+        "boundary_cases": "Runs require $g\\ge1$ and start $r\\ge k+1=62$. Preperiod quantifies over $n>\\mu$ (strict), with $\\mu=0$ allowed. $m=0$ included (start 2780).",
+        "correspondence": {
+          "conclusion": "Maximum number of gaps in a run is exactly 10; the bound $\\lfloor(61-1)/4\\rfloor=15$ is not attained; least eventual period 8946; least preperiod 739; ten-gap runs start exactly at $2780+8946m$, $m\\ge0$.",
+          "correspondence": "`finchSeq` follows eq:recurrence exactly: it gives 0 for n<k (so x_1..x_{k-1}=0), 1 at n=k, and `finchSeq k (n-1) + (finchSeq k (n-k))^2` for n>k. The value at index 0 is never read when k=61. `IsRun` matches eq:run and Definition 15 as the note gives them: it requires start r ≥ k+1, g ≥ 1, and `∀ i ≤ 4g, x_{r+i}=0 ↔ i % 4 = 0`, and it does not require the run to be maximal. Each part of Theorem 1 is encoded without weakening. The maximum is `IsGreatest {g | ∃ r, IsRun 61 r g} 10`, which also states that ten gaps occur. Non-attainment of 15 is stated separately. The least eventual period is `IsLeast {p | 0<p ∧ ∃ μ, ∀ n>μ, x(n+p)=x n} 8946`, and the least preperiod uses the strict `μ < n` from 'for all n>μ'. The ten-gap starts are an iff with `∃ m : ℕ, r = 2780 + 8946*m`, so m=0 is included. There are no hypotheses, so the statement cannot be vacuously true.",
+          "definitions": "For $k\\ge2$, $(x_n)_{n\\ge1}$ in $\\mathbb F_3$ is defined by $x_1=\\cdots=x_{k-1}=0$, $x_k=1$, $x_n=x_{n-1}+x_{n-k}^2$ ($n\\ge k+1$). Here $k=61$. A run with $g\\ge1$ gaps (Finch's Definition 15) starts at $r\\ge k+1$ and satisfies $x_{r+i}=0\\iff i\\equiv0\\pmod4$ for $0\\le i\\le 4g$; it need not be maximal. Least eventual period: least $p>0$ such that $x_{n+p}=x_n$ for all $n>\\mu$ for some $\\mu$. Preperiod: least $\\mu\\ge0$ with $x_{n+8946}=x_n$ for all $n>\\mu$.",
+          "hypotheses": "None beyond the definition of the sequence with $k=61$.",
+          "reviewer": "site-review-9JsZ0nk7dAoM7dYTvyNkdxkzlkHx2cKeiQeY83hPsao",
+          "scope": "Original curated target direct-7b4f4c0699ee3d048719f14a / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "Let $k=61$ and define $(x_n)_{n\\ge1}$ in $\\mathbb F_3$ by $x_1=\\cdots=x_{k-1}=0$, $x_k=1$, and $x_n=x_{n-1}+x_{n-k}^2$ for $n\\ge k+1$. A run with $g\\ge1$ gaps starts at some $r\\ge k+1$ and satisfies $x_{r+i}=0\\iff i\\equiv0\\pmod 4$ for all $0\\le i\\le 4g$ (the run need not be maximal). Then: (i) the greatest $g$ for which a $g$-gap run exists is $10$; in particular no 15-gap run exists, so the bound $\\lfloor(61-1)/4\\rfloor=15$ is not attained. (ii) The least $p>0$ such that $x_{n+p}=x_n$ for all sufficiently large $n$ is $8946$. (iii) The least $\\mu\\ge0$ with $x_{n+8946}=x_n$ for all $n>\\mu$ is $739$. (iv) For every $r$, a ten-gap run starts at $r$ if and only if $r=2780+8946m$ for some integer $m\\ge0$."
+        },
+        "dependencies": "Finite certificate: the 61-digit ternary state map $T$ with $S_{j+1}=T(S_j)$, states $S_0,\\ldots,S_{9684}$ pairwise distinct and $T(S_{9684})=S_{739}$; mask counts $P_{10}$: 1 (at $S_{2759}$), $P_{11}$: 0. Finch's Theorem 16 (upper bound) is cited but not needed for the stated conclusions.",
+        "domains": "$k=61$ fixed; indices $n,r,\\mu,p,m,g$ are natural numbers; values in $\\mathbb F_3$ (ZMod 3).",
+        "evidence": {
+          "audit_sha256": "8cfb53193a0de55a9d728d1a18982916b15f0f0a9f38f6f087865354fa64f699",
+          "owner_pull_request": 1,
+          "proposal_sha256": "17eb68be7e2da24043f47039cca48ab1ef51eb5efb3826510c495c031fb9e12d"
+        },
+        "nonvacuity": "The source exhibits $(x_{2780},\\ldots,x_{2820})=(0,1,2,2)^{10}0$, an admissible ten-gap run, so the set of attained gap counts is nonempty; the statement is a concrete assertion about a fixed sequence, not conditional.",
+        "preparer": "site-publication-859f906158b6724b9a1acdb28547867539735069",
+        "reviewer": "site-review-9JsZ0nk7dAoM7dYTvyNkdxkzlkHx2cKeiQeY83hPsao",
+        "source_sha256": "0de78ad71fcd59a5972344ba944f116f8f99562bb16f207668df05eac7ce399b",
+        "target_digest": "c258d876ffed568fa470594ced0187f2c5d85c388ffee2c043fa85ddd59b58f3"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "859f906158b6724b9a1acdb28547867539735069",
         "sha256": "0de78ad71fcd59a5972344ba944f116f8f99562bb16f207668df05eac7ce399b"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "c258d876ffed568fa470594ced0187f2c5d85c388ffee2c043fa85ddd59b58f3"
     }
   }
